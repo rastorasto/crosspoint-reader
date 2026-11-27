@@ -12,6 +12,7 @@
 
 #include "CrossPointSettings.h"
 #include "MappedInputManager.h"
+#include "SdCardFontSystem.h"
 #include "activities/reader/DictionaryDefinitionActivity.h"
 #include "components/CatalogScreens.h"
 #include "components/UITheme.h"
@@ -33,6 +34,11 @@ DetailsActivity::DetailsActivity(GfxRenderer& renderer, MappedInputManager& mapp
 
 void DetailsActivity::onEnter() {
   Activity::onEnter();
+  {
+    // A closed book's own font may still be loaded; the description uses SETTINGS' font.
+    RenderLock lock;
+    sdFontSystem.ensureLoaded(renderer);
+  }
   ActivityResult cancelled;
   cancelled.isCancelled = true;
   setResult(std::move(cancelled));

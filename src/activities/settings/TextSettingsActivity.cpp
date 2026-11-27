@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "BookFontStore.h"
 #include "CrossPointSettings.h"
 #include "MappedInputManager.h"
 #include "ReaderFontSizes.h"
@@ -71,6 +72,11 @@ const char* TextSettingsActivity::tabLabel(const int index) const { return I18N.
 
 void TextSettingsActivity::onEnter() {
   UiTabListActivity::onEnter();
+  {
+    // A closed book's own font may still be loaded; the preview needs SETTINGS' font.
+    RenderLock lock;
+    sdFontSystem.ensureLoaded(renderer);
+  }
 
   metrics_ = UITheme::getInstance().getMetrics();
   const Rect safeArea = UITheme::getInstance().getScreenSafeArea(renderer, true, false);
@@ -349,6 +355,7 @@ void TextSettingsActivity::activateRow(int row) {
         // gesture/key or a sleep. Saved here, not inside applyFamily, so the
         // SD write happens outside its RenderLock.
         if (currentFamilyIndex_ == row) {
+          BOOK_FONTS.rememberForCurrentBook();  // no-op outside a book
           SETTINGS.saveToFile();
         }
         requestUpdate();
@@ -357,6 +364,7 @@ void TextSettingsActivity::activateRow(int row) {
     case Tab::Size:
       if (row != currentSizeIndex_) {
         applySize(row);
+        BOOK_FONTS.rememberForCurrentBook();  // no-op outside a book
         SETTINGS.saveToFile();
         requestUpdate();
       }

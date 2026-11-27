@@ -11,6 +11,7 @@
 #include <limits>
 #include <string>
 
+#include "BookFontStore.h"
 #include "I18nKeys.h"
 #include "ReaderFontSizes.h"
 #include "ReaderLineSpacing.h"
@@ -96,10 +97,14 @@ void CrossPointSettings::toJson(JsonDocument& doc) const {
   // Font family and size — both use dynamic getter/setters in SettingsList (the
   // option lists depend on the SD font registry), so the generic loop skips them.
   doc["fontFamily"] = STORED_NOTOSANS;
-  doc["fontSize"] = fontPointSize;
+  // Font fields may hold a per-book font while a book is open: persist the default.
+  BookFontStore::Font defaultFont;
+  const bool bookOpen = BOOK_FONTS.persistedFont(defaultFont);
+  doc["fontSize"] = bookOpen ? defaultFont.size : fontPointSize;
   // SD card font family name — not in SettingsList, save manually
-  if (sdFontFamilyName[0] != '\0') {
-    doc["sdFontFamilyName"] = sdFontFamilyName;
+  const char* familyToSave = bookOpen ? defaultFont.family : sdFontFamilyName;
+  if (familyToSave[0] != '\0') {
+    doc["sdFontFamilyName"] = familyToSave;
   }
   // Dictionary folder name — uses dynamic getter/setter in SettingsList, save manually
   if (dictionaryName[0] != '\0') {

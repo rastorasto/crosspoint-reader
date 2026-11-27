@@ -30,6 +30,7 @@
 #include <cstdarg>
 #include <cstring>
 
+#include "BookFontStore.h"
 #include "ClockFace.h"
 #include "CrossPointSettings.h"
 #include "CrossPointState.h"
@@ -717,6 +718,7 @@ void setup() {
   // UTC-offset setting on first boot after the update).
   timezones::applyToClock();
   RECENT_BOOKS.loadFromFile();
+  BOOK_FONTS.loadFromFile();
   I18N.setLanguage(static_cast<Language>(SETTINGS.language));
   KOREADER_STORE.loadFromFile();
   OPDS_STORE.loadFromFile();

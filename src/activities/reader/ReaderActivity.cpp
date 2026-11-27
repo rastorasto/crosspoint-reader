@@ -11,6 +11,7 @@
 #include <cctype>
 #include <cstdio>
 
+#include "BookFontStore.h"
 #include "CrossPointSettings.h"
 #include "CrossPointState.h"
 #include "EpubReaderActivity.h"
@@ -73,6 +74,7 @@ void ReaderActivity::onEnter() {
     APP_STATE.saveToFile();
   }
 
+  BOOK_FONTS.beginBook(bookPath);  // this book's own font, if it has one
   sdFontSystem.ensureLoaded(renderer);
   applyInitialOrientation();
 
@@ -101,6 +103,9 @@ void ReaderActivity::onExit() {
   if (auto* fontCache = renderer.getFontCacheManager()) {
     fontCache->releaseSdFontCaches();
   }
+  // Back to the default font. It is loaded on the next book open, not here:
+  // the book is still in RAM, and a failed load would clear the default.
+  BOOK_FONTS.endBook();
 
   LOG_INF("MEM", "reader exit: free=%u max_block=%u", (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getMaxAllocHeap());
 
