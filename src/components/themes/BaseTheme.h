@@ -250,10 +250,14 @@ class BaseTheme {
   static void drawHintLabel(const GfxRenderer& renderer, int fontId, const char* label, int x, int boxWidth, int boxTop,
                             int boxHeight);
   virtual void drawSideButtonHints(const GfxRenderer& renderer, const char* topBtn, const char* bottomBtn) const;
-  // Menu row height as DRAWN by drawButtonMenu. HomeActivity builds its touch
-  // grid from this, so hit bands always match the visuals (RoundedRaff derives
-  // its row height from the font, not the metrics table).
+  // Unshrunk menu row height; getMenuRowLayout() starts from it (RoundedRaff
+  // derives it from the font, not the metrics table).
   virtual int getMenuRowHeight(const GfxRenderer& renderer) const;
+  // Row height and gap drawButtonMenu uses for `count` rows in a menu
+  // `menuHeight` tall. Rows shrink (never grow, not below a readable minimum)
+  // to fit; HomeActivity's touch grid uses the same values.
+  virtual void getMenuRowLayout(const GfxRenderer& renderer, int menuHeight, int count, int& rowHeight,
+                                int& rowGap) const;
   // Also draws the wall clock opposite the battery when the user enabled
   // SETTINGS.clockShowInHeader and an RTC is present. On touch boards a
   // tappable back button leads the band (see HeaderBackTapTarget); root
@@ -287,6 +291,8 @@ class BaseTheme {
                               const std::function<std::string(int index)>& buttonLabel,
                               const std::function<UIIcon(int index)>& rowIcon) const;
   static void drawSelectionHandle(const GfxRenderer& renderer, Rect rect, bool left);
+  // Shrinks rowHeight (not below minRowHeight) and rowGap so `count` rows fit in `available`.
+  static void fitMenuRows(int available, int count, int minRowHeight, int& rowHeight, int& rowGap);
   static void drawSelectionActions(const GfxRenderer& renderer, Rect rect, int count = 3, int firstAction = 0);
   virtual Rect drawPopup(const GfxRenderer& renderer, const char* message) const;
   virtual void fillPopupProgress(const GfxRenderer& renderer, const Rect& layout, const int progress) const;

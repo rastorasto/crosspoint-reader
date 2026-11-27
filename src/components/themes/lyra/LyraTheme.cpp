@@ -309,14 +309,24 @@ void LyraTheme::drawEmptyRecents(const GfxRenderer& renderer, const Rect rect) c
   renderer.drawText(UI_10_FONT_ID, rect.x + padding, rect.y + rect.height / 2 + 2, tr(STR_START_READING), true);
 }
 
+void LyraTheme::getMenuRowLayout(const GfxRenderer& renderer, const int menuHeight, const int count, int& rowHeight,
+                                 int& rowGap) const {
+  rowHeight = LyraMetrics::values.menuRowHeight;
+  rowGap = LyraMetrics::values.menuSpacing;
+  fitMenuRows(menuHeight, count, std::max(renderer.getLineHeight(UI_12_FONT_ID), mainMenuIconSize) + 8, rowHeight,
+              rowGap);
+}
+
 void LyraTheme::drawButtonMenu(GfxRenderer& renderer, Rect rect, int buttonCount, int selectedIndex,
                                const std::function<std::string(int index)>& buttonLabel,
                                const std::function<UIIcon(int index)>& rowIcon) const {
+  int rowHeight = 0;
+  int rowGap = 0;
+  getMenuRowLayout(renderer, rect.height, buttonCount, rowHeight, rowGap);
   for (int i = 0; i < buttonCount; ++i) {
     int tileWidth = rect.width - LyraMetrics::values.contentSidePadding * 2;
-    Rect tileRect = Rect{rect.x + LyraMetrics::values.contentSidePadding,
-                         rect.y + i * (LyraMetrics::values.menuRowHeight + LyraMetrics::values.menuSpacing), tileWidth,
-                         LyraMetrics::values.menuRowHeight};
+    Rect tileRect =
+        Rect{rect.x + LyraMetrics::values.contentSidePadding, rect.y + i * (rowHeight + rowGap), tileWidth, rowHeight};
 
     const bool selected = selectedIndex == i;
 
@@ -328,7 +338,7 @@ void LyraTheme::drawButtonMenu(GfxRenderer& renderer, Rect rect, int buttonCount
     const char* label = labelStr.c_str();
     int textX = tileRect.x + 16;
     const int lineHeight = renderer.getLineHeight(UI_12_FONT_ID);
-    const int textY = tileRect.y + (LyraMetrics::values.menuRowHeight - lineHeight) / 2;
+    const int textY = tileRect.y + (rowHeight - lineHeight) / 2;
 
     if (rowIcon != nullptr) {
       UIIcon icon = rowIcon(i);

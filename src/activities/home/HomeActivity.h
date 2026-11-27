@@ -76,6 +76,7 @@ class HomeActivity final : public Activity {
   void onDeskClockToggle();
 
   int getMenuItemCount() const;
+  int menuHeight() const;     // menu top to the button hints
   bool storeCoverBuffer();    // Store frame buffer for cover image
   bool restoreCoverBuffer();  // Restore frame buffer from stored cover
   void freeCoverBuffer();     // Free the stored cover buffer
